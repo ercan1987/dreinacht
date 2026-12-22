@@ -1,0 +1,44 @@
+# Baut die Online-Version neu, sobald sich im Spiel etwas ändert, und legt sie in docs/ ab (GitHub Pages).
+name: Web-Build
+on:
+  push:
+    branches: [main]
+    paths: ["godot/**", "web/**", "tools/pack_pages.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: web-build
+  cancel-in-progress: true
+env:
+  V: "4.7.2"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot laden
+        run: |
+          cd /tmp
+          B=https://github.com/godotengine/godot/releases/download/${V}-stable
+          wget -q $B/Godot_v${V}-stable_linux.x86_64.zip $B/Godot_v${V}-stable_export_templates.tpz
+          unzip -q Godot_v${V}-stable_linux.x86_64.zip
+          mkdir -p ~/.local/share/godot/export_templates/${V}.stable
+          unzip -qj Godot_v${V}-stable_export_templates.tpz 'templates/web_nothreads_*' templates/version.txt -d ~/.local/share/godot/export_templates/${V}.stable
+          sudo ln -s /tmp/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Importieren und durchspielen
+        run: |
+          godot --headless --path godot --import || true
+          T=240 tools/play.sh | tee /tmp/erg.txt
+          grep -q " 0 Fehler" /tmp/erg.txt
+      - name: Exportieren
+        run: |
+          mkdir -p build/web
+          godot --headless --path godot --export-release Web ../build/web/index.html
+          python3 tools/pack_pages.py
+      - name: Ergebnis speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || (git commit -m "Online-Version aktualisiert" && git pull --rebase && git push)

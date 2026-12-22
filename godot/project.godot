@@ -1,0 +1,30 @@
+config_version=5
+[application]
+config/name="Dreinacht"
+config/description="Düsteres 2D-Action-Adventure mit Drei-Tage-Schleife"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.02, 0.024, 0.04, 1)
+boot_splash/show_image=false
+[autoload]
+Inp="*res://scripts/core/inp.gd"
+Snd="*res://scripts/core/snd.gd"
+Art="*res://scripts/core/art.gd"
+G="*res://scripts/core/g.gd"
+[display]
+window/size/viewport_width=384
+window/size/viewport_height=216
+window/size/window_width_override=1152
+window/size/window_height_override=648
+window/stretch/mode="viewport"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+[rendering]
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0.01, 0.012, 0.02, 1)

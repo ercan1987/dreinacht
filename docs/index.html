@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dreinacht</title>
+<meta name="claude:search" content="Dreinacht, ein düsteres 2D-Action-Adventure in Pixelgrafik, direkt im Browser spielbar. Drei Tage bis zur schwarzen Flut, Zeitschleife, Verwandlungsmasken, Glockenlieder, drei Verliese mit Wächtern und eine Stadt mit eigenem Tagesablauf. Top-Down im Stil der 16-Bit-Ära, gebaut mit Godot.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04050a">
+<meta name="description" content="Düsteres 2D-Action-Adventure im Browser: drei Tage, drei Glocken, eine schwarze Flut.">
+<meta property="og:title" content="Dreinacht">
+<meta property="og:description" content="Drei Tage. Drei Glocken. Eine Flut. Direkt im Browser spielen.">
+<meta property="og:image" content="https://ercan1987.github.io/dreinacht/poster.png">
+<meta property="og:url" content="https://ercan1987.github.io/dreinacht/">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#04050a;color:#ddd0b0;font:16px/1.5 Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none}
+canvas{display:block;position:absolute;inset:0;outline:none;image-rendering:pixelated}
+#lade{position:absolute;inset:0;display:grid;place-items:end center;background:#04050a url(poster.png) center/cover no-repeat;image-rendering:pixelated;transition:opacity .6s;z-index:2}
+#lade div{width:min(420px,80vw);margin-bottom:9vh;text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000}
+#balken{height:8px;border:1px solid #86501c;background:#0b0d17;margin-top:10px}
+#balken i{display:block;height:100%;width:0;background:#e6a03c}
+#fehler{color:#e88c5e}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dieser Browser kann das Spiel nicht zeigen.</canvas>
+<div id="lade"><div><span id="text">Grauwacht erwacht …</span><div id="balken" style="width:auto;margin-bottom:0"><i></i></div><p id="fehler"></p></div></div>
+<script>
+// Engine und Spieldaten liegen komprimiert als Text vor; hier werden sie beim Laden wieder ausgepackt.
+const TEILE = {}, GROESSE = {"index.wasm": 39514754, "index.pck": 11459292}, SUMME = 50974046;
+const echt = window.fetch.bind(window);
+let geladen = 0;
+const zeige = () => { const b = document.querySelector('#balken i'); if (b) b.style.width = Math.min(100, geladen / SUMME * 100) + '%'; };
+async function teil(n) {
+  const a = await echt(n);
+  if (!a.ok) throw new Error(n + ' ' + a.status);
+  const r = a.body.getReader(), stuecke = [];
+  for (;;) { const { done, value } = await r.read(); if (done) break; stuecke.push(value); geladen += value.length; zeige(); }
+  const text = await new Blob(stuecke).text(), roh = atob(text), out = new Uint8Array(roh.length);
+  for (let i = 0; i < roh.length; i++) out[i] = roh.charCodeAt(i);
+  return out;
+}
+window.fetch = async (u, o) => {
+  const s = String(u && u.url || u), n = Object.keys(TEILE).find(k => s.endsWith(k));
+  if (!n) return echt(u, o);
+  const teile = await Promise.all(TEILE[n].map(teil));
+  const strom = new Blob(teile).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(strom, { status: 200, headers: { 'Content-Type': n.endsWith('wasm') ? 'application/wasm' : 'application/octet-stream' } });
+};
+</script>
+<script src="index.js"></script>
+<script>
+{
+  const lade = document.getElementById('lade'), fehler = document.getElementById('fehler');
+  const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, fileSizes: GROESSE, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false, emscriptenPoolSize: 8, godotPoolSize: 4 });
+  engine.startGame({ onProgress(a, b) { if (!Object.keys(TEILE).length && b) { geladen = a / b * SUMME; zeige(); } if (b && a >= b) document.getElementById('text').textContent = 'Die Glocken stimmen sich …'; } })
+    .then(() => { lade.style.opacity = 0; setTimeout(() => lade.remove(), 700); document.getElementById('canvas').focus(); })
+    .catch(e => { fehler.textContent = 'Das Spiel konnte nicht starten: ' + (e && e.message || e); });
+  addEventListener('pointerdown', () => document.getElementById('canvas').focus());
+  addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault(); });
+}
+</script>
+</body>
+</html>
