@@ -147,8 +147,8 @@ def raum(id,title,wall,floor,back,w=14,h=11,music='stube',light=(.36,.33,.34),**
     m=M(id,w,h,floor,title,7,music=music,place='indoor',light=list(light),rooms=[[0,0,w,h]],**k); m.rect(0,0,w,3,wall); m.rect(0,0,1,h,wall); m.rect(w-1,0,1,h,wall); m.rect(0,h-1,w,1,wall); c=w//2; m.rect(c-1,h-1,2,1,floor)
     m.th('warp','',c*16,h*16+2,w=32,h=9,to=back[0],tx=back[1],ty=back[2],dx=0,dy=1); m.p['meta']=dict(entry=[c*16,h*16-30]); return m
 def innen():
-    m=raum('turm','Die Glockenstube',BRICK,PLANK,('stadt',336,247),16,12); m.o('bell',8,3.6,ghost=True); m.o('shelf',2.2,2.9); m.o('shelf2',12.8,2.9); m.o('bed',2,6.4); m.o('table',12,6.2); m.o('candles',10.4,3); m.o('candles',5.2,3); m.o('web',14.4,3.6,z=2,flip=True); m.o('barrel',13.7,9.6); m.o('pot',1.2,9.8); m.rect(6,5,5,4,CARPET)
-    m.th('npc','ursel',10.6*16,5.6*16); m.k('chest','chest',4.6,4.2,item='sword'); m.th('look','',1,1); m.need((128,150),(170,100),(80,86)); m.check()
+    m=raum('turm','Die Glockenstube',BRICK,PLANK,('stadt',336,247),16,12); m.o('bell',8,3.6,ghost=True); m.o('shelf',2.2,2.9); m.o('shelf2',12.8,2.9); m.k('bett','bed',2,6.4); m.o('table',12,6.2); m.o('candles',10.4,3); m.o('candles',5.2,3); m.o('web',14.4,3.6,z=2,flip=True); m.o('barrel',13.7,9.6); m.o('pot',1.2,9.8); m.rect(6,5,5,4,CARPET)
+    m.th('npc','ursel',10.6*16,5.6*16); m.k('chest','chest',4.6,4.2,item='sword'); m.th('look','',1,1); [t[4].update(need='item:sword',deny='Nimm erst deine *Klinge*. Sie liegt in der Truhe links neben der Glocke.',by=-12) for t in m.t if t[0]=='warp']; m.need((128,150),(170,100),(80,86)); m.check()
     m=raum('kerzen','Agnes, Kerzenzieherin',HOUSE,PLANK,('stadt',112,391)); m.o('stove',2.2,3.8); m.o('shelf',10.8,2.9); m.o('cauldron',4.6,4.2); m.o('table',9.6,6.4); m.o('bed',1.6,8.2); 
     for x,y in((6,3),(7.2,3),(8.4,3),(11.8,8.8),(10.8,9),(3.4,9)): m.o('candles',x,y)
     m.th('npc','agnes',6*16,5.4*16); m.need((112,130),(96,95)); m.check()

@@ -30,7 +30,7 @@ canvas{display:block;position:absolute;inset:0;outline:none;image-rendering:pixe
 <div id="lade"><div><span id="text">Grauwacht erwacht …</span><div id="balken" style="width:auto;margin-bottom:0"><i></i></div><p id="fehler"></p></div></div>
 <script>
 // Engine und Spieldaten liegen komprimiert als Text vor; hier werden sie beim Laden wieder ausgepackt.
-const TEILE = {}, GROESSE = {"index.wasm": 39514754, "index.pck": 11459308}, SUMME = 50974062;
+const TEILE = {}, GROESSE = {"index.wasm": 39514754, "index.pck": 11486852}, SUMME = 51001606;
 const echt = window.fetch.bind(window);
 let geladen = 0;
 const zeige = () => { const b = document.querySelector('#balken i'); if (b) b.style.width = Math.min(100, geladen / SUMME * 100) + '%'; };

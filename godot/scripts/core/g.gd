@@ -39,7 +39,7 @@ func _ready() -> void:
 	new_game()
 
 func new_game() -> void:
-	p = {"masks": {}, "items": {}, "songs": {}, "bells": {}, "maxhp": 6, "shards": 0, "bank": 0, "loops": 0, "f": {}, "shrines": {}, "won": false, "slowhint": false}
+	p = {"masks": {}, "items": {}, "songs": {}, "bells": {}, "maxhp": 6, "shards": 0, "bank": 0, "loops": 0, "f": {}, "shrines": {}, "won": false, "slowhint": false, "guide": true, "track": ""}
 	reset_cycle()
 	hp = 6
 	form = ""

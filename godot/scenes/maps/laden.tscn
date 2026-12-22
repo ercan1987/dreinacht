@@ -5,7 +5,7 @@
 [ext_resource type="TileSet" path="res://data/flut.tres" id="3_3nv2p"]
 [ext_resource type="Script" path="res://scripts/world/thing.gd" id="4_rowlk"]
 
-[node name="Laden" type="Node2D" unique_id=2080664281]
+[node name="Laden" type="Node2D" unique_id=1362330866]
 script = ExtResource("1_eny51")
 title = "Josts Kramladen"
 music = "stube"
@@ -15,16 +15,16 @@ rooms = Array[Rect2i]([Rect2i(0, 0, 14, 11)])
 size = Vector2i(14, 11)
 metadata/entry = [112.0, 146.0]
 
-[node name="Boden" type="TileMapLayer" parent="." unique_id=343621553]
+[node name="Boden" type="TileMapLayer" parent="." unique_id=1148644944]
 tile_map_data = PackedByteArray("AAAAAAAAAAAFAAIAAAABAAAAAAAFAAIAAAACAAAAAAAFAAIAAAADAAAAAAAFAAIAAAAEAAAAAAAFAAIAAAAFAAAAAAAFAAIAAAAGAAAAAAAFAAIAAAAHAAAAAAAFAAIAAAAIAAAAAAAFAAIAAAAJAAAAAAAFAAIAAAAKAAAAAAAFAAIAAAALAAAAAAAFAAIAAAAMAAAAAAAFAAIAAAANAAAAAAAFAAIAAAAAAAEAAAAFAAIAAAABAAEAAAAFAAIAAAACAAEAAAAFAAIAAAADAAEAAAAFAAIAAAAEAAEAAAAFAAIAAAAFAAEAAAAFAAIAAAAGAAEAAAAFAAIAAAAHAAEAAAAFAAIAAAAIAAEAAAAFAAIAAAAJAAEAAAAFAAIAAAAKAAEAAAAFAAIAAAALAAEAAAAFAAIAAAAMAAEAAAAFAAIAAAANAAEAAAAFAAIAAAAAAAIAAAAFAAIAAAABAAIAAAAFAAIAAAACAAIAAAAFAAIAAAADAAIAAAAFAAIAAAAEAAIAAAAFAAIAAAAFAAIAAAAFAAIAAAAGAAIAAAAFAAIAAAAHAAIAAAAFAAIAAAAIAAIAAAAFAAIAAAAJAAIAAAAFAAIAAAAKAAIAAAAFAAIAAAALAAIAAAAFAAIAAAAMAAIAAAAFAAIAAAANAAIAAAAFAAIAAAAAAAMAAAAFAAIAAAABAAMAAAAEAAAAAAACAAMAAAAEAAAAAAADAAMAAAAEAAAAAAAEAAMAAAAEAAAAAAAFAAMAAAAEAAAAAAAGAAMAAAAEAAAAAAAHAAMAAAAEAAAAAAAIAAMAAAAEAAAAAAAJAAMAAAAEAAAAAAAKAAMAAAAEAAAAAAALAAMAAAAEAAAAAAAMAAMAAAAEAAAAAAANAAMAAAAFAAIAAAAAAAQAAAAFAAIAAAABAAQAAAAEAAAAAAACAAQAAAAEAAAAAAADAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAFAAQAAAAEAAAAAAAGAAQAAAAEAAAAAAAHAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAJAAQAAAAEAAAAAAAKAAQAAAAEAAAAAAALAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAANAAQAAAAFAAIAAAAAAAUAAAAFAAIAAAABAAUAAAAEAAAAAAACAAUAAAAEAAAAAAADAAUAAAAEAAAAAAAEAAUAAAAEAAAAAAAFAAUAAAAEAAAAAAAGAAUAAAAEAAAAAAAHAAUAAAAEAAAAAAAIAAUAAAAEAAAAAAAJAAUAAAAEAAAAAAAKAAUAAAAEAAAAAAALAAUAAAAEAAAAAAAMAAUAAAAEAAAAAAANAAUAAAAFAAIAAAAAAAYAAAAFAAIAAAABAAYAAAAEAAAAAAACAAYAAAAEAAAAAAADAAYAAAAEAAAAAAAEAAYAAAAEAAAAAAAFAAYAAAAEAAAAAAAGAAYAAAAEAAAAAAAHAAYAAAAEAAAAAAAIAAYAAAAEAAAAAAAJAAYAAAAEAAAAAAAKAAYAAAAEAAAAAAALAAYAAAAEAAAAAAAMAAYAAAAEAAAAAAANAAYAAAAFAAIAAAAAAAcAAAAFAAIAAAABAAcAAAAEAAAAAAACAAcAAAAEAAAAAAADAAcAAAAEAAAAAAAEAAcAAAAEAAAAAAAFAAcAAAAEAAAAAAAGAAcAAAAEAAAAAAAHAAcAAAAEAAAAAAAIAAcAAAAEAAAAAAAJAAcAAAAEAAAAAAAKAAcAAAAEAAAAAAALAAcAAAAEAAAAAAAMAAcAAAAEAAAAAAANAAcAAAAFAAIAAAAAAAgAAAAFAAIAAAABAAgAAAAEAAAAAAACAAgAAAAEAAAAAAADAAgAAAAEAAAAAAAEAAgAAAAEAAAAAAAFAAgAAAAEAAAAAAAGAAgAAAAEAAAAAAAHAAgAAAAEAAAAAAAIAAgAAAAEAAAAAAAJAAgAAAAEAAAAAAAKAAgAAAAEAAAAAAALAAgAAAAEAAAAAAAMAAgAAAAEAAAAAAANAAgAAAAFAAIAAAAAAAkAAAAFAAIAAAABAAkAAAAEAAAAAAACAAkAAAAEAAAAAAADAAkAAAAEAAAAAAAEAAkAAAAEAAAAAAAFAAkAAAAEAAAAAAAGAAkAAAAEAAAAAAAHAAkAAAAEAAAAAAAIAAkAAAAEAAAAAAAJAAkAAAAEAAAAAAAKAAkAAAAEAAAAAAALAAkAAAAEAAAAAAAMAAkAAAAEAAAAAAANAAkAAAAFAAIAAAAAAAoAAAAFAAIAAAABAAoAAAAFAAIAAAACAAoAAAAFAAIAAAADAAoAAAAFAAIAAAAEAAoAAAAFAAIAAAAFAAoAAAAFAAIAAAAGAAoAAAAEAAAAAAAHAAoAAAAEAAAAAAAIAAoAAAAFAAIAAAAJAAoAAAAFAAIAAAAKAAoAAAAFAAIAAAALAAoAAAAFAAIAAAAMAAoAAAAFAAIAAAANAAoAAAAFAAIAAAA=")
 tile_set = ExtResource("2_fx7p0")
 
-[node name="Flut" type="TileMapLayer" parent="." unique_id=1714568513]
+[node name="Flut" type="TileMapLayer" parent="." unique_id=1779108075]
 tile_set = ExtResource("3_3nv2p")
 
-[node name="Dinge" type="Node2D" parent="." unique_id=1949037088]
+[node name="Dinge" type="Node2D" parent="." unique_id=1848217488]
 
-[node name="warp_x_0" type="Node2D" parent="Dinge" unique_id=1946465749]
+[node name="warp_x_0" type="Node2D" parent="Dinge" unique_id=428080810]
 position = Vector2(112, 178)
 script = ExtResource("4_rowlk")
 kind = "warp"
@@ -38,58 +38,58 @@ data = {
 "w": 32.0
 }
 
-[node name="deco_shelf_1" type="Node2D" parent="Dinge" unique_id=529326410]
+[node name="deco_shelf_1" type="Node2D" parent="Dinge" unique_id=1227865638]
 position = Vector2(40, 60.4)
 script = ExtResource("4_rowlk")
 obj = "shelf"
 
-[node name="deco_shelf2_2" type="Node2D" parent="Dinge" unique_id=1279553854]
+[node name="deco_shelf2_2" type="Node2D" parent="Dinge" unique_id=1354640198]
 position = Vector2(75.2, 60.4)
 script = ExtResource("4_rowlk")
 obj = "shelf2"
 
-[node name="deco_shelf_3" type="Node2D" parent="Dinge" unique_id=374373639]
+[node name="deco_shelf_3" type="Node2D" parent="Dinge" unique_id=2114283839]
 position = Vector2(161.6, 60.4)
 script = ExtResource("4_rowlk")
 obj = "shelf"
 
-[node name="deco_shelf2_4" type="Node2D" parent="Dinge" unique_id=2096608483]
+[node name="deco_shelf2_4" type="Node2D" parent="Dinge" unique_id=971044721]
 position = Vector2(193.6, 60.4)
 script = ExtResource("4_rowlk")
 obj = "shelf2"
 
-[node name="deco_table_5" type="Node2D" parent="Dinge" unique_id=1296657511]
+[node name="deco_table_5" type="Node2D" parent="Dinge" unique_id=114789383]
 position = Vector2(120, 106.8)
 script = ExtResource("4_rowlk")
 obj = "table"
 
-[node name="deco_barrel_6" type="Node2D" parent="Dinge" unique_id=132458133]
+[node name="deco_barrel_6" type="Node2D" parent="Dinge" unique_id=647474037]
 position = Vector2(27.2, 110)
 script = ExtResource("4_rowlk")
 obj = "barrel"
 
-[node name="deco_barrel_7" type="Node2D" parent="Dinge" unique_id=1117019601]
+[node name="deco_barrel_7" type="Node2D" parent="Dinge" unique_id=505253767]
 position = Vector2(30.4, 126)
 script = ExtResource("4_rowlk")
 obj = "barrel"
 
-[node name="deco_crate_8" type="Node2D" parent="Dinge" unique_id=1147449173]
+[node name="deco_crate_8" type="Node2D" parent="Dinge" unique_id=540647397]
 position = Vector2(196.8, 126)
 script = ExtResource("4_rowlk")
 obj = "crate"
 
-[node name="deco_crate_9" type="Node2D" parent="Dinge" unique_id=877505119]
+[node name="deco_crate_9" type="Node2D" parent="Dinge" unique_id=188496180]
 position = Vector2(195.2, 145.2)
 script = ExtResource("4_rowlk")
 obj = "crate"
 
-[node name="pot_pot_10" type="Node2D" parent="Dinge" unique_id=2047652486]
+[node name="pot_pot_10" type="Node2D" parent="Dinge" unique_id=412991691]
 position = Vector2(30.4, 151.6)
 script = ExtResource("4_rowlk")
 kind = "pot"
 obj = "pot"
 
-[node name="npc_jost_11" type="Node2D" parent="Dinge" unique_id=1751634889]
+[node name="npc_jost_11" type="Node2D" parent="Dinge" unique_id=1128480436]
 position = Vector2(118.4, 70.4)
 script = ExtResource("4_rowlk")
 kind = "npc"

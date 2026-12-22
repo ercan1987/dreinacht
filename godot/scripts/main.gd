@@ -80,6 +80,10 @@ func _process(_d: float) -> void:
 	if ov.mode in ["intro", "ende", "vision"] and (Inp.confirm() or Inp.just("menu")): skip = true
 	if world.map and not modal() and G.frozen == 0 and not world.busy_warp and world.pl.st in ["idle"]:
 		if Inp.just("menu"): menu.open()
+		elif Inp.just("map"):
+			menu.open()
+			menu.tab = 2
+		elif Inp.just("hint"): story.hinweis()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed:
@@ -114,9 +118,14 @@ func _start(i: int) -> void:
 	G.save()
 	G.frozen = 0
 	await fade(0.0, 0.8)
+	await get_tree().create_timer(0.7).timeout
+	for n in world.npcs:
+		if n.id == "ursel" and not G.has("bell") and G.frozen == 0:
+			n.face = (world.pl.position - n.position).normalized()
+			await story.talk("ursel", n)
 	hud.card()
-	await get_tree().create_timer(4.4).timeout
-	if not G.has("bell"): hud.toast("Linke Seite: laufen. Schwert-Taste: reden und schlagen." if Inp.touch else "WASD oder Pfeile: laufen.  E: mit Ursel reden.")
+	await get_tree().create_timer(4.2).timeout
+	if not G.has("sword"): hud.toast("Links: laufen. Schwert-Taste: öffnen, reden, schlagen." if Inp.touch else "WASD oder Pfeile: laufen.   E: Truhe öffnen, reden.")
 
 func crawl(m: String, tx: Array) -> void:
 	ov.mode = m

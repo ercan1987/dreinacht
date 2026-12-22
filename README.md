@@ -23,9 +23,14 @@ Jede Änderung im Ordner `godot/`, die auf `main` landet, baut die Online-Versio
 | B / Q | LB | Handglocke läuten |
 | 1–7 | im Menü | Maske auf- und absetzen |
 | Tab / I / Esc | Start | Masken, Totenbuch, Karte, System |
+| H | Back | Hinweis: Was muss ich tun, und wie? |
+| M | | Gebietskarte |
 | F | | Vollbild |
 
 Auf dem Handy erscheinen nach der ersten Berührung Joystick und Tasten.
+
+## Führung
+Oben steht immer das aktuelle Ziel, das blaue Irrlicht fliegt auf dem Weg voraus. Im Totenbuch lässt sich stattdessen eine Nebengeschichte verfolgen. Abschalten: Menü → System → Wegweiser. Alle Ziele und Hinweistexte stehen in `scripts/world/quest.gd`.
 
 ## Level bearbeiten
 Alle Karten liegen als Szenen in `godot/scenes/maps/`:

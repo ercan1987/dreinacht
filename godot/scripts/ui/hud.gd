@@ -15,6 +15,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 
+var ng_t := 0.0
+func new_goal() -> void:
+	ng_t = 3.5
+	if G.pf("start") or G.has("bell"): Snd.sfx("glocke_u", -9)
 func toast(s: String) -> void:
 	toast_s = s
 	toast_t = 3.6
@@ -33,6 +37,7 @@ func _process(d: float) -> void:
 	place_t = maxf(0, place_t - d)
 	card_t = maxf(0, card_t - d)
 	bc_t = maxf(0, bc_t - d)
+	if card_t <= 0 and not G.M.modal(): ng_t = maxf(0, ng_t - d)
 	visible = G.W != null and G.W.map != null and not G.M.in_title
 	queue_redraw()
 
@@ -76,6 +81,8 @@ func _draw() -> void:
 		draw_circle(q.round(), 6.0, Color(0.04, 0.04, 0.07, 0.9))
 		if Inp.touch: draw_circle(q.round(), 2.5, UI.GOLD)
 		else: UI.center(self, q + Vector2(0, 3), "E", UI.GOLD, 10)
+	_goal(W)
+	_labels()
 	if toast_t > 0:
 		var a := clampf(toast_t, 0, 1)
 		var w := UI.width(toast_s) + 20
@@ -104,6 +111,59 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(w * boss.hp / boss.maxhp, 6)), Color(0.72, 0.18, 0.16))
 		draw_rect(Rect2(r.position, Vector2(w * boss.hp / boss.maxhp, 2)), Color(0.93, 0.45, 0.32))
 	else: bshow = 0
+
+func goal_rect() -> Rect2:
+	var W := size.x
+	return Rect2(144, 4, W - 144 - 58, 30)
+
+func _goal(_W: float) -> void:
+	var g: Dictionary = G.W.goal
+	if g.is_empty() or not G.p.get("guide", true) or G.M.dlg.on or G.M.bell.on: return
+	var r := goal_rect()
+	var fl := UI.flow(g["t"], r.size.x - 26)
+	var n := 1
+	for e: Array in fl: n = maxi(n, e[3] + 1)
+	r.size.y = 8 + n * 11
+	var hot := ng_t > 0 and fmod(ng_t, 0.5) > 0.25
+	draw_rect(r, Color(0.02, 0.03, 0.06, 0.8))
+	draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD if hot else Color(0.24, 0.42, 0.55), false, 1.0)
+	draw_circle(r.position + Vector2(9, r.size.y / 2), 3.0, Color(0.6, 0.9, 1.0))
+	draw_circle(r.position + Vector2(9, r.size.y / 2), 5.0, Color(0.35, 0.7, 1.0, 0.35))
+	for e: Array in fl: UI.text(self, r.position + Vector2(18 + e[2], 12 + e[3] * 11), e[0], UI.GOLD if hot else UI.BONE)
+	UI.text(self, Vector2(r.end.x - (28 if not Inp.touch else 34), r.end.y + 8), "H: Hilfe" if not Inp.touch else "antippen", UI.DIM, 8, Art.f_small)
+	# Zielmarke über dem Ziel
+	var at := G.W.goal_at
+	if at != Vector2.INF and not G.W.frozen():
+		var p := at - G.W.cam.position + Vector2(0, -34 + sin(Time.get_ticks_msec() / 180.0) * 2.0)
+		if p.x > 8 and p.y > 44 and p.x < size.x - 8 and p.y < size.y - 22:
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, 7), p + Vector2(-6, -2), p + Vector2(6, -2)]), Color(0.05, 0.08, 0.14))
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, 5), p + Vector2(-4, -1), p + Vector2(4, -1)]), Color(0.55, 0.88, 1.0))
+	# Lied-Hilfe neben einem Geist oder am Altar
+	var sg: String = g.get("song", "")
+	if sg != "" and G.song(sg) and not G.W.frozen() and (at == Vector2.INF or (g["map"] == G.W.map_id and at.distance_to(G.W.pl.position) < 72)):
+		var sq: String = G.SONGS[sg][1]
+		var w := 34.0 + sq.length() * 15
+		var o := Vector2((size.x - w) / 2, size.y - 44)
+		UI.panel(self, Rect2(o, Vector2(w, 20)))
+		UI.icon(self, "i_bell", o + Vector2(5, 2))
+		if not Inp.touch: UI.text(self, o + Vector2(20, 14), "B", UI.GOLD)
+		for i in sq.length(): UI.arrow(self, o + Vector2(38 + i * 15, 10), sq[i], Color(0.6, 0.9, 1.0), 4)
+
+## Namen über Türen und Ausgängen in der Nähe
+func _labels() -> void:
+	if G.W.frozen(): return
+	for q in G.W.props:
+		if not is_instance_valid(q) or q.kind != "warp": continue
+		var mid := q.position + Vector2(0, -(q.d.get("h", 10) as float) / 2)
+		if mid.distance_to(G.W.pl.position) > 62: continue
+		var s: String = Quest.NAMES.get(q.d.get("to", ""), "")
+		if s == "": continue
+		var p := mid - G.W.cam.position + Vector2(0, -42 if q.d.get("h", 10) > 40 else -26)
+		var w := UI.width(s)
+		p.x = clampf(p.x, w / 2 + 8, size.x - w / 2 - 8)
+		p.y = clampf(p.y, 52, size.y - 26)
+		draw_rect(Rect2(p + Vector2(-w / 2 - 4, -9), Vector2(w + 8, 13)), Color(0.02, 0.02, 0.05, 0.72))
+		UI.center(self, p, s, UI.BONE if q.d.get("to", "") != Quest.hop(G.W.map_id, G.W.goal.get("map", G.W.map_id)) else Color(0.6, 0.9, 1.0))
 
 func _slot(p: Vector2, act: bool) -> void:
 	draw_rect(Rect2(p, Vector2(22, 22)), Color(0.03, 0.03, 0.06, 0.75))

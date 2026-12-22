@@ -1,7 +1,7 @@
 class_name Story extends Node
 ## Gespräche, Geschenke, Lieder und Wendepunkte. Text zwischen *Sternchen* wird hervorgehoben.
 const NM := {"ursel": "Mutter Ursel", "agnes": "Agnes, Kerzenzieherin", "till": "Till", "doktor": "Doktor Wermut", "adele": "Schwester Adele", "konrad": "Konrad, Torwache", "marthe": "Marthe",
-	"veit": "Meister Veit", "ruprecht": "Ruprecht, Nachtwächter", "jost": "Jost, Krämer", "enno": "Enno, Fischer", "enno_g": "Enno", "bartel": "Bartel, Totengräber", "ilse": "Ilse, die Botin", "kuester": "Der Küster", "frau": "Alte Gerda", "mann": "Holzknecht", "kind": "Lene", "bettler": "Der Namenlose", "braut": "Die Braut"}
+	"veit": "Meister Veit", "ruprecht": "Ruprecht, Nachtwächter", "jost": "Jost, Krämer", "enno": "Enno, Fischer", "enno_g": "Enno", "bartel": "Bartel, Totengräber", "ilse": "Ilse, die Botin", "kuester": "Der Küster", "frau": "Alte Gerda", "mann": "Holzknecht", "kind": "Lene", "bettler": "Der Namenlose", "braut": "Die Braut", "irrlicht": "Irrlicht"}
 var w: World
 var dlg: Dlg
 
@@ -18,6 +18,24 @@ func ask(who: String, tx: String, opts: Array) -> int:
 	await get_tree().process_frame
 	G.frozen -= 1
 	return r
+
+## Ausführlicher Hinweis zum aktuellen Ziel (Taste H)
+func hinweis() -> void:
+	var q := Quest.current()
+	var tx: Array = [q["d"]]
+	if q.get("song", "") != "" and G.song(q["song"]): tx.append("*%s*: *%s*, dann *%s*." % [G.SONGS[q["song"]][0], Quest.k("bell"), noten(q["song"])])
+	Snd.sfx("geist", -8)
+	await lines("irrlicht", tx)
+
+func noten(k: String) -> String:
+	var ar := {"u": "hoch", "d": "runter", "l": "links", "r": "rechts"}
+	var s := PackedStringArray()
+	for ch in (G.SONGS[k][1] as String): s.append(ar[ch])
+	return ", ".join(s)
+
+func bett() -> void:
+	if not G.pf("start"): await lines("", ["Dein Bett. Noch warm. *Du hast lange genug geschlafen.*"]); return
+	await play_song("sprung")
 
 func toast(tx: String) -> void: get_tree().call_group("hud", "toast", tx)
 func place(tx: String) -> void: get_tree().call_group("hud", "place", tx)
@@ -144,14 +162,11 @@ func talk(id: String, n: Npc) -> void:
 
 func _ursel(day: int) -> void:
 	if not G.has("bell"):
-		await lines("ursel", ["Du bist wieder aufgewacht. Gut. Diesmal *schneller* als sonst.", "Hör zu, ehe du fragst. In drei Nächten schlägt es zwölf, und die schwarze Flut nimmt *Grauwacht*. Jeden Stein. Jedes Kind.",
-			"Drei Glocken hielten sie einst im Schlaf. Im *Moor*, im *Steinbruch*, in der versunkenen Kapelle. Jetzt sitzt auf jeder etwas, das nicht will, dass sie läutet.",
-			"Du bist der Läuter. Dir gehört das hier."])
+		await lines("ursel", ["Du bist wieder aufgewacht, *Läuter*. Gut. Hör zu.", "In *drei Nächten* verschluckt die schwarze Flut unsere Stadt. Nur die *drei Glocken* halten sie auf, und auf jeder sitzt ein Wächter.", "Nimm die Handglocke. Sie kann zwei Lieder."])
 		await give("bell")
 		await learn("umkehr")
-		await lines("ursel", ["Damit kehrst du *um*, zum Morgen des ersten Tages. Was du über die Menschen weißt, bleibt dir. Masken, Lieder, Klingen bleiben dir. *Münzen und Vorräte nicht.*", "Und das hier ist für die, die nicht liegen bleiben können."])
 		await learn("geleit")
-		await lines("ursel", ["Eine Botin hängt im *Moor im Westen* und findet keine Ruhe. Beginn bei ihr. In der Truhe liegt deine Klinge.", "Und Kind: Schau nicht zu lang in den Spiegel."])
+		await lines("ursel", ["Das eine dreht die *Zeit zurück*, das andere *erlöst Geister*. Drei Geister warten auf dich. Jeder gibt dir eine *Maske*, und jede Maske öffnet den Weg zu einer Glocke.", "Fang bei *Ilse* an, im Moor hinter dem *Westtor*. Aber nimm erst die *Klinge* aus der Truhe da links.", "Folge dem *blauen Irrlicht*, es fliegt dir voraus. Weißt du nicht weiter, frag es: *%s*." % Quest.k("hint")])
 		G.setp("start")
 		return
 	if G.bells() >= 3:

@@ -137,3 +137,65 @@ func slash() -> void:
 		w.pl.face = f; w.pl.st = "idle"; w.pl._start_atk(); G.frozen = 1; w.pl.t = 0.09; w.pl.slash.texture = Art.get_tex("fx_slash1"); await wait(0.15); await snap("s%d" % i); G.frozen = 0; await wait(0.5); i += 1
 	w.load_map("schlund", Vector2(208, 250)); await wait(4.5); await snap("s8"); 
 	get_tree().quit()
+func guide() -> void:
+	var M := G.M
+	var w: World = M.world
+	M._start(1 if G.has_save() else 0)
+	while M.ov.mode != "": M.skip = true; await wait(0.1)
+	await wait(2.6); await snap("g0_dialog")
+	while not G.pf("start"):
+		if M.dlg.on: M.dlg.done.emit(0)
+		await wait(0.05)
+	await wait(1.0); M.hud.card_t = 0; await wait(1.0); await snap("g1")
+	G.p["items"]["sword"] = 1; w.load_map("turm", Vector2(128, 150)); await wait(1.5); await snap("g2")
+	w.load_map("stadt", Vector2(336, 247)); await wait(2.0); await snap("g3")
+	w.load_map("stadt", Vector2(60, 400)); await wait(1.5); await snap("g4")
+	w.load_map("moor", Vector2(960, 395)); await wait(1.5); await snap("g5")
+	w.load_map("moor", Vector2(676, 262)); await wait(1.5); await snap("g6")
+	M.open_bell(); await wait(0.3); M.bell.press("l"); await wait(0.3); await snap("g7"); M.bell.on = false; M.bell.queue_redraw(); M.bell.closed.emit(""); await wait(0.2)
+	for t in [2, 1]: M.menu.open(); M.menu.tab = t; await wait(0.3); await snap("g8_%d" % t); await M.menu.close()
+	w.load_map("stadt", Vector2(512, 500)); await wait(0.5); M.menu.open(); M.menu.tab = 2; await wait(0.3); await snap("g9"); await M.menu.close()
+	M.story.hinweis(); await wait(2.6); await snap("ga"); M.dlg.done.emit(0); await wait(0.2); M.dlg.done.emit(0); await wait(0.3)
+	G.p["masks"]["rabe"] = 1; w.load_map("hort", Vector2(616, 1040)); await wait(1.6); await snap("gb")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(G.SAVE))
+	get_tree().quit()
+## Läuft stur dem Irrlicht nach – prüft, ob die Führung wirklich ans Ziel bringt
+func follow() -> void:
+	var w: World = G.M.world
+	G.auto = true
+	G.new_game()
+	for k: String in ["sword", "bell"]: G.p["items"][k] = 1
+	for k: String in ["umkehr", "geleit", "sprung"]: G.p["songs"][k] = 1
+	for k: String in ["start", "moor1", "bruch1", "kueste1"]: G.setp(k)
+	var bad := 0
+	for c: Array in [["turm", 128, 150, 0, [], [], "moor"], ["stadt", 330, 280, 800, ["rabe"], ["rabe"], "bruch"], ["turm", 128, 150, 1500, ["rabe", "stein"], ["rabe", "knochen"], "kueste"], ["kueste", 700, 250, 2000, ["rabe", "stein"], ["rabe", "knochen"], "kueste"], ["stadt", 520, 640, 3970, ["rabe", "stein", "tiefe"], ["rabe", "knochen", "tiefe"], "dom"], ["bruch", 700, 250, 200, ["rabe"], ["rabe"], "turm"]]:
+		G.p["masks"] = {}; G.p["bells"] = {}; G.p["track"] = ""
+		if c[6] == "turm": G.p["songs"].erase("sprung")
+		else: G.p["songs"]["sprung"] = 1
+		for m: String in c[4]: G.p["masks"][m] = 1
+		for m: String in c[5]: G.p["bells"][m] = 1
+		G.c["t"] = float(c[3])
+		w.load_map(c[0], Vector2(c[1], c[2]))
+		G.frozen = 0
+		var n := 0
+		var last := w.pl.position
+		var stuck := 0
+		while n < 4000:
+			await get_tree().process_frame
+			n += 1
+			w.pl.inv = 1.0; G.hp = 6; G.c["t"] = float(c[3])
+			if w.busy_warp or G.frozen > 0: Inp.bot_dir = Vector2.ZERO; continue
+			var a := w.guide_point(1)
+			if a == Vector2.INF: continue
+			if w.map_id == c[6] and w.pl.position.distance_to(w.goal_at) < 34: break
+			Inp.bot_dir = (a - w.pl.position).normalized()
+			if w.pl.position.distance_to(last) < 0.2: stuck += 1
+			else: stuck = 0
+			last = w.pl.position
+			if stuck > 200: break
+		Inp.bot_dir = Vector2.ZERO
+		var fine: bool = w.map_id == c[6] and w.pl.position.distance_to(w.goal_at) < 34
+		if not fine: bad += 1
+		print("FOLGE ", c[0], " -> ", c[6], ": ", "ok" if fine else "HÄNGT", " in %.0f s" % (n / 30.0), "  @", w.map_id, w.pl.position.round(), " Ziel ", w.goal.get("t"), w.goal_at)
+	print("FOLGE fertig, Fehler: ", bad)
+	get_tree().quit()

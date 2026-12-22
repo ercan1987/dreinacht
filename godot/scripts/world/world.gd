@@ -27,7 +27,13 @@ var toll := 0.0
 var boss: Boss
 var busy_warp := false
 var story: Story
-var hidden_seen := false
+var goal := {}                       ## aktuelles Ziel (Quest)
+var goal_at := Vector2.INF
+var goal_t := 0.0
+var field := PackedInt32Array()      ## Entfernung jeder Kachel zum Ziel
+var field_for := Vector2i(-99, -99)
+var solid_nav := PackedByteArray()
+var minimap: ImageTexture
 
 func _ready() -> void:
 	G.W = self
@@ -70,6 +76,8 @@ func load_map(id: String, at: Vector2, dir := Vector2.DOWN) -> void:
 	pl.setup()
 	tide_now = tide_level()
 	tv.set_tide(tide_now, false)
+	_nav_setup()
+	ents.add_child(Wisp.new())
 	room = _room_at(at)
 	cam_pos = _cam_target()
 	cam.position = cam_pos.round()
@@ -303,6 +311,7 @@ func refresh_tide(anim := true) -> void:
 	var n := tide_level()
 	if n != tide_now:
 		tide_now = n
+		field_for = Vector2i(-99, -99)
 		tv.set_tide(n, anim)
 
 func _music() -> void:
@@ -357,6 +366,7 @@ func _process(delta: float) -> void:
 		var nr := _room_at(pl.position)
 		if nr != room:
 			room = nr
+	_goal_tick(d)
 	var tgt := _cam_target()
 	cam_pos = cam_pos.lerp(tgt, 1.0 - pow(0.0005, d))
 	if cam_pos.distance_to(tgt) < 0.6: cam_pos = tgt
@@ -365,7 +375,125 @@ func _process(delta: float) -> void:
 	cam.position = (cam_pos + sh).round()
 	_update_light(d)
 
+# ------------------------------------------------------------------ Wegweiser
+func _nav_setup() -> void:
+	solid_nav.resize(tv.w * tv.h)
+	field = PackedInt32Array()
+	field_for = Vector2i(-99, -99)
+	goal_t = 0.0
+	goal_at = Vector2.INF
+	for i in tv.w * tv.h:
+		var c := Vector2(i % tv.w, i / tv.w) * TS + Vector2(8, 12)
+		var r := box(c, 10, 7)
+		var hit := false
+		var key := Vector2i((r.get_center() / 32.0).floor())
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				for e: Array in hashd.get(key + Vector2i(dx, dy), []):
+					if e[1] is Prop and (e[1] as Prop).kind in ["gate", "boulder", "pot", "bush", "chest"]: continue
+					if (e[0] as Rect2).intersects(r): hit = true
+		solid_nav[i] = 1 if hit else 0
+	var im := Image.create(tv.w, tv.h, false, Image.FORMAT_RGBA8)
+	var col := {0: Color(0.02, 0.02, 0.04), 1: Color("26382f"), 2: Color("5a4436"), 3: Color("4a5a70"), 4: Color("6b4530"), 5: Color("3d4656"), 6: Color("2b3a2a"), 7: Color("45424a"), 8: Color("6a655c"), 9: Color("6a2026"), 10: Color("48444c"), 11: Color("24525a"), 12: Color("20322b"), 13: Color("0d2236")}
+	for i in tv.w * tv.h:
+		var id := tv.cell[i]
+		im.set_pixel(i % tv.w, i / tv.w, col.get(id, Color("0b0d14")))
+	for q in props:
+		if is_instance_valid(q) and q.srect.size.x >= 44:
+			for y in range(int(q.srect.position.y / TS), ceili(q.srect.end.y / TS)):
+				for x in range(int(q.srect.position.x / TS + 0.4), int(q.srect.end.x / TS + 0.6)):
+					if x >= 0 and y >= 0 and x < tv.w and y < tv.h: im.set_pixel(x, y, Color("9a8a70") if q.obj != "cathedral" else Color("c9a860"))
+	minimap = ImageTexture.create_from_image(im)
+
+func _goal_tick(d: float) -> void:
+	goal_t -= d
+	if goal_t > 0.0 or map == null or pl == null: return
+	goal_t = 0.3
+	var n := Quest.current()
+	if n.get("t", "") != goal.get("t", ""):
+		get_tree().call_group("hud", "new_goal")
+	goal = n
+	goal_at = Quest.point(goal)
+	if goal_at == Vector2.INF: return
+	var c := Vector2i((goal_at + Vector2(0, -4)) / TS)
+	if (c - field_for).length() >= 2.0 or field.is_empty(): _flow(c)
+
+## Breitensuche vom Ziel aus. Erst nur über festen Boden, dann auch über Abgrund und Wasser.
+func _flow(c: Vector2i) -> void:
+	field_for = c
+	var W := tv.w
+	var me := Vector2i((pl.position + Vector2(0, -4)) / TS)
+	for mode in 3:
+		field.resize(W * tv.h)
+		field.fill(-1)
+		# Eimer nach Entfernung: Straßen sind „kürzer“ als Wiese, damit das Licht auf den Wegen bleibt
+		var bucket: Array[PackedInt32Array] = [PackedInt32Array()]
+		for r in [0, 1, 2, 3]:
+			for y in range(c.y - r, c.y + r + 1):
+				for x in range(c.x - r, c.x + r + 1):
+					if x < 0 or y < 0 or x >= W or y >= tv.h or field[y * W + x] >= 0 or not _nav_ok(x, y, mode): continue
+					field[y * W + x] = 0
+					bucket[0].append(y * W + x)
+			if not bucket[0].is_empty(): break
+		var lv := 0
+		while lv < bucket.size():
+			for i in bucket[lv]:
+				if field[i] != lv: continue
+				var x := i % W
+				var y := i / W
+				for dd: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx := x + dd.x
+					var ny := y + dd.y
+					if nx < 0 or ny < 0 or nx >= W or ny >= tv.h: continue
+					var j := ny * W + nx
+					var nd := lv + (2 if tv.cell[j] in [TerrainView.T.DIRT, TerrainView.T.COBBLE, TerrainView.T.PLANK] else 4)
+					if (field[j] >= 0 and field[j] <= nd) or not _nav_ok(nx, ny, mode): continue
+					field[j] = nd
+					while bucket.size() <= nd: bucket.append(PackedInt32Array())
+					bucket[nd].append(j)
+			lv += 1
+		if _field_near(me) >= 0: return
+
+func _nav_ok(x: int, y: int, mode: int) -> bool:
+	var i := y * tv.w + x
+	if tv.cell[i] >= 16: return false
+	if mode < 2 and solid_nav[i]: return false
+	if mode == 0:
+		if tv.cell[i] == TerrainView.T.VOID or tv.cell[i] == TerrainView.T.WATER: return false
+		if tv.fl[i] > 0 and tv.fl[i] <= tide_now: return false
+	return true
+
+func _field_near(c: Vector2i) -> int:
+	var best := -1
+	var bi := -1
+	for y in range(c.y - 1, c.y + 2):
+		for x in range(c.x - 1, c.x + 2):
+			if x < 0 or y < 0 or x >= tv.w or y >= tv.h: continue
+			var v := field[y * tv.w + x]
+			if v >= 0 and (best < 0 or v < best):
+				best = v
+				bi = y * tv.w + x
+	return bi
+
+## Punkt, den das Irrlicht ansteuert: ein paar Schritte voraus auf dem Weg
+func guide_point(ahead := 5) -> Vector2:
+	if goal_at == Vector2.INF or field.is_empty() or field.size() != tv.w * tv.h: return Vector2.INF
+	var end := goal_at + (Vector2(0, -12) if goal.get("map", "") == map_id else Vector2(0, 3))
+	if pl.position.distance_to(goal_at) < (58.0 if ahead > 2 else 30.0): return end
+	var i := _field_near(Vector2i((pl.position + Vector2(0, -4)) / TS))
+	if i < 0: return goal_at if pl.position.distance_to(goal_at) < 120.0 else Vector2.INF
+	for s in ahead:
+		if field[i] <= 2: return end
+		var b := i
+		for o: int in [1, -1, tv.w, -tv.w]:
+			var j := i + o
+			if j >= 0 and j < field.size() and field[j] >= 0 and field[j] < field[b]: b = j
+		if b == i: break
+		i = b
+	return Vector2(i % tv.w, i / tv.w) * TS + Vector2(8, 10)
+
 func _time(d: float) -> void:
+	if not G.pf("start") and not G.auto: return      # Einstieg ohne Zeitdruck
 	if map_id == "schlund" or (boss and is_instance_valid(boss) and boss.awake): return
 	G.c["t"] = G.t() + d * G.RATE * (0.34 if G.c["slow"] else 1.0) * G.fast
 	var hh := int(G.hour())
@@ -385,6 +513,7 @@ func _time(d: float) -> void:
 	var tl := tide_level()
 	if tl != tide_now:
 		tide_now = tl
+		field_for = Vector2i(-99, -99)
 		tv.set_tide(tl, true)
 		shake = 5.0
 		Snd.sfx("flut")

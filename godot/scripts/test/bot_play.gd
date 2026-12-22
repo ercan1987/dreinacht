@@ -4,7 +4,16 @@ var w: World
 var ok := 0
 var bad := 0
 var god := true
+var lastg := ""
 func _process(_d: float) -> void:
+	if w and w.pl and w.map and not w.busy_warp and G.frozen == 0:
+		var q := Quest.current()
+		var pt := Quest.point(q)
+		var key: String = w.map_id + "|" + q["t"]
+		if key != lastg:
+			lastg = key
+			var leer: bool = pt == Vector2.INF and q["map"] != ""
+			print("   ZIEL [%s] %s -> %s%s" % [w.map_id, q["t"], pt.round() if pt != Vector2.INF else "-", "   !! OHNE ORT" if leer else ""])
 	if god and G.hp < 6: G.hp = 6
 	if w and w.pl and god: w.pl.inv = maxf(w.pl.inv, 0.2)
 func chk(b: bool, tx: String) -> void:

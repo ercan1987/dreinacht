@@ -225,7 +225,7 @@ func can_act() -> bool:
 	match kind:
 		"chest": return not on
 		"gate": return not on and d.has("lock")
-		"sign", "valve", "shrine", "bell", "look": return true
+		"sign", "valve", "shrine", "bell", "look", "bett": return true
 		"brazier": return not on
 	return d.has("text")
 
@@ -263,6 +263,7 @@ func act() -> void:
 			G.setc(d["flag"], not G.cf(d["flag"]))
 			w.shake = 4.0
 			w.refresh_tide()
+		"bett": w.story.bett()
 		"shrine": w.story.shrine(self)
 		"bell": w.story.boss_bell(self)
 		_: 

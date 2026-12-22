@@ -31,6 +31,8 @@ jobs:
           godot --headless --path godot --import || true
           T=240 tools/play.sh | tee /tmp/erg.txt
           grep -q " 0 Fehler" /tmp/erg.txt
+          timeout 200 godot --headless --path godot --fixed-fps 30 --audio-driver Dummy -- --bot follow | tee /tmp/folge.txt
+          grep -q "FOLGE fertig, Fehler: 0" /tmp/folge.txt
       - name: Exportieren
         run: |
           mkdir -p build/web

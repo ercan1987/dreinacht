@@ -72,16 +72,29 @@ func _draw() -> void:
 		draw_circle(p, 6, Color(1.0, 0.85, 0.45) if gl else Color(0.74, 0.5, 0.2))
 		UI.arrow(self, p, ch, Color(0.1, 0.07, 0.04), 3.4)
 	if res != "": UI.center(self, Vector2(size.x / 2, size.y - 112), G.SONGS[res][0], UI.GOLD, 21, Art.f_big)
+	var want: String = G.W.goal.get("song", "")
 	var y := 18.0
 	UI.text(self, Vector2(16, y), "Deine Lieder", UI.GOLD)
 	for k: String in G.SONGS:
 		if not G.song(k): continue
 		y += 13
+		if k == want:
+			draw_rect(Rect2(10, y - 10, 214, 13), Color(0.2, 0.45, 0.65, 0.4 + 0.2 * sin(t * 5)))
 		UI.text(self, Vector2(16, y), G.SONGS[k][0], UI.BONE)
 		var sq: String = G.SONGS[k][1]
 		for i in sq.length(): UI.arrow(self, Vector2(150 + i * 12, y - 4), sq[i], UI.GOLD, 3.4)
+	# nächster Ton des gesuchten Liedes leuchtet
+	var nxt := ""
+	if want != "" and G.song(want):
+		var sq: String = G.SONGS[want][1]
+		nxt = sq[0]
+		for n in range(sq.length() - 1, 0, -1):
+			if notes.ends_with(sq.substr(0, n)):
+				nxt = sq[n]
+				break
 	for q: Array in _pads():
 		draw_circle(q[0], 13, Color(0.03, 0.03, 0.06, 0.85))
+		if q[1] == nxt and res == "": draw_circle(q[0], 13, Color(0.35, 0.7, 1.0, 0.35 + 0.25 * sin(t * 6)))
 		draw_arc(q[0], 13, 0, TAU, 24, Color(0.55, 0.38, 0.18), 1.0)
 		UI.arrow(self, q[0], q[1], UI.GOLD, 5)
 	UI.text(self, Vector2(size.x - 52, 18), "Schließen" if Inp.touch else "B schließt", UI.DIM)

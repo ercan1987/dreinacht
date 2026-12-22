@@ -26,6 +26,9 @@ func _input(e: InputEvent) -> void:
 			if G.M.modal():
 				if G.M.dlg.on and G.M.dlg.opts.is_empty() or (G.M.dlg.on and G.M.dlg.shown < G.M.dlg.total): Inp.tap("tapa")
 				return
+			if G.M.hud.goal_rect().has_point(p) and G.p.get("guide", true):
+				G.M.story.hinweis()
+				return
 			if p.x < size.x * 0.5 and sid < 0:
 				sid = e.index
 				sc = p
