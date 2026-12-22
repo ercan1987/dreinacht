@@ -106,12 +106,12 @@ func _start(i: int) -> void:
 			await fade(0.0, 0.7)
 			return
 	G.new_game()
-	G.save()
 	in_title = false
 	Snd.music("letztenacht")
 	await crawl("intro", ["In Grauwacht erzählt man, die See unter der Stadt sei *kein Wasser*.", "Drei Glocken hielten sie im Schlaf. Drei Menschen gab man ihnen, damit sie singen. So steht es *im Lied*.", "Die Glocken schweigen. In drei Nächten schlägt es zwölf.", "Du bist *schon einmal* aufgewacht."])
 	ov.mode = ""
 	world.load_map("turm", Vector2(8 * 16, 7.6 * 16))
+	G.save()
 	G.frozen = 0
 	await fade(0.0, 0.8)
 	hud.card()

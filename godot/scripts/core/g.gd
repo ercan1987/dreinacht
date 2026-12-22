@@ -105,7 +105,7 @@ func dmg() -> int: return 2 if has("sword2") else 1
 
 # --- Speichern
 func save() -> void:
-	if auto or W == null: return
+	if auto or W == null or W.pl == null: return
 	var o := {"v": 1, "p": p, "c": c, "hp": hp, "form": form, "map": W.map_id, "x": W.pl.safe.x, "y": W.pl.safe.y}
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(o))
