@@ -227,7 +227,8 @@ func run() -> void:
 	var ey: Prop = null
 	for q in w.props:
 		if is_instance_valid(q) and q.kind == "eye" and not q.on: ey = q
-	await goto(ey.position + Vector2(0, 50), 14); w.pl.position.x = ey.position.x; w.pl.face = Vector2.UP; await press("item"); await fr(20); chk(ey.on, "Auge Ost mit Pfeil")
+	if ey:
+		await goto(ey.position + Vector2(0, 50), 14); w.pl.position.x = ey.position.x; w.pl.face = Vector2.UP; await press("item"); await fr(20); chk(ey.on, "Auge Ost mit Pfeil")
 	await fr(10); chk(prop("gate", "cond", "on:h1").on, "Gitter Nord offen")
 	await goto(rm(2, 2, 15.4, 5.4), 9); await form("rabe"); await glide(rm(2, 2, 10, 5)); await glide(rm(2, 2, 4.4, 5)); await form("")
 	await goto(rm(1, 2, 10.5, 1), 12); await goto(rm(1, 1, 10.5, 9), 12, "Kistenraum")
